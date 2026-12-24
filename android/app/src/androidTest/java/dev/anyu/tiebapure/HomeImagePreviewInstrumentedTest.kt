@@ -1,7 +1,9 @@
 package dev.anyu.tiebapure
 
 import android.content.Intent
+import android.graphics.Rect
 import android.os.SystemClock
+import android.view.MotionEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.fillMaxSize
@@ -61,6 +63,20 @@ class HomeImagePreviewInstrumentedTest {
                 }
                 assertNotNull(awaitNode("热评测试内容"))
                 assertNotNull(awaitNode("热评"))
+                if (enabled && urls.size == 1) {
+                    val bounds = Rect().also { awaitNode("帖子预览图").getBoundsInScreen(it) }
+                    val screen = Rect().also { inst.uiAutomation.rootInActiveWindow.getBoundsInScreen(it) }
+                    val contentRight = screen.right - (bounds.left - screen.left)
+                    assertTrue("单图右侧应有留白", contentRight > bounds.right)
+                    val x = (bounds.right + contentRight) / 2f
+                    val down = SystemClock.uptimeMillis()
+                    for (action in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) {
+                        val event = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, x, bounds.exactCenterY(), 0)
+                        try { inst.sendPointerSync(event) } finally { event.recycle() }
+                    }
+                    inst.waitForIdleSync()
+                    assertEquals(1, opens.getAndSet(0))
+                }
                 clickNode("帖子预览图")
                 assertNotNull(awaitNode("放大图片"))
                 assertEquals(0, opens.get())

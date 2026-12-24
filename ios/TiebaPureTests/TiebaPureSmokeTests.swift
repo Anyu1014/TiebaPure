@@ -3860,6 +3860,34 @@ final class TiebaPureSmokeTests: XCTestCase {
         XCTAssertNil(InlineUserProfileLink.user(from: URL(string: "https://tieba.baidu.com")!))
     }
 
+    func testInlineEmoticonsKeepReaderLineMetricsAcrossSizes() throws {
+        for style in [InlineContentText.Style.body, .reply, .subpost] {
+            for size in ReaderFontSize.allCases {
+                for spacing in ReaderLineSpacing.allCases {
+                    let text = InlineContentText(
+                        blocks: [.text("第一行"), .emoticon(code: "滑稽"), .text("\n第二行"), .emoticon(code: "滑稽")],
+                        style: style, readerFontSize: size, readerLineSpacing: spacing,
+                        emoticonImageProvider: { _ in UIImage(systemName: "face.smiling") }
+                    ).attributedString()
+                    let font = style.font(readerFontSize: size)
+                    let expectedSpacing = ReaderTypographyPolicy.lineSpacing(
+                        spacing, context: style == .subpost ? .subpost : .body
+                    )
+                    var count = 0
+                    for index in 0..<text.length where text.attribute(.attachment, at: index, effectiveRange: nil) != nil {
+                        count += 1
+                        let attributes = text.attributes(at: index, effectiveRange: nil)
+                        let paragraph = try XCTUnwrap(attributes[.paragraphStyle] as? NSParagraphStyle)
+                        XCTAssertEqual(attributes[.font] as? UIFont, font)
+                        XCTAssertGreaterThanOrEqual(paragraph.minimumLineHeight, font.lineHeight)
+                        XCTAssertEqual(paragraph.lineSpacing, expectedSpacing, accuracy: 0.001)
+                    }
+                    XCTAssertEqual(count, 2)
+                }
+            }
+        }
+    }
+
     func testInlineContentTextAppliesReaderTypographyWithoutChangingDefaultSummaryStyle() throws {
         let standard = InlineContentText(
             blocks: [.text("正文")],

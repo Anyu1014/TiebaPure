@@ -107,7 +107,9 @@ internal fun commentMetadata(timestamp: Long, region: String, format: PostTimest
             if (post.children.isNotEmpty() || !offline && post.subCount > 0 && route.kind == "thread") {
                 Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background, RoundedCornerShape(IOSLayout.innerRadius)).padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     post.children.take(if (expanded) Int.MAX_VALUE else 3).forEach { child ->
-                        NativeEmoticonText(child.blocks, prefix = child.author.name + "：", fontSize = 15.sp, maxLines = if (offline) Int.MAX_VALUE else 6,
+                        NativeEmoticonText(child.blocks, prefix = child.author.name + "：",
+                            fontSize = (15f * (vm.fontSize / 17f)).sp,
+                            maxLines = if (offline) Int.MAX_VALUE else 6,
                             modifier = Modifier.clickable(enabled = !offline && route.kind == "thread", onClick = openSubposts))
                     }
                     if (offline && post.children.size > 3) Text(if (expanded) "收起回复" else "展开全部${post.children.size}条本地回复", color = IOSLayout.blue, fontSize = 13.sp, modifier = Modifier.heightIn(min = 32.dp).wrapContentHeight().clickable { expanded = !expanded })

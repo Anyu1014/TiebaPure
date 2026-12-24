@@ -1163,6 +1163,7 @@ struct ForumThreadRow: View {
                         isInteractive: onOpenMedia != nil || onOpenThread != nil,
                         destinationAccessibilityLabel: onOpenMedia == nil ? "打开帖子" : nil,
                         destinationAccessibilityHint: onOpenMedia == nil ? "进入帖子详情" : nil,
+                        onTapEmptySpace: onOpenThread,
                         onTap: { item, sourceFrame, sourceImage, sourceAnchor in
                             if let onOpenMedia {
                                 guard ForumThreadTapPolicy.destination(for: .media) == .media else { return }

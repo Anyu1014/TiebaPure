@@ -51,3 +51,6 @@ case "$MODE" in
     /usr/bin/shasum -a 256 "$OUTPUT" ;;
   *) echo 'Usage: build-ios.sh debug|archive|ipa|test|signed-archive|export <ExportOptions.plist>|clean' >&2; exit 2 ;;
 esac
+
+# 归档瘦身：每个 .xcarchive 约 80% 是 dSYM，只留最近 3 个版本的（旧版本崩溃符号化随之失效，安装包不受影响）
+/Users/y/toolchains/bin/xc-archive-slim --keep 3 "$ROOT/.build" || true

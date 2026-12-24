@@ -1,5 +1,13 @@
 # 当前进展
 
+## 2026-12-24 TiebaPure 2.6：排版与单图交互收尾
+
+- Android `IOSComments.kt`：楼中楼摘要的 `NativeEmoticonText` 字号由固定 15sp 改为 `(15f * (vm.fontSize / 17f)).sp`，随应用字号设置缩放。
+- iOS `ContentBlockView.swift`：`InlineContentText` 段落设置 `minimumLineHeight = font.lineHeight`；表情附件改为带基础 attributes 的 `\u{FFFC}` 占位字符，正文/回复/楼中楼在各级字号与行距下行高一致。`TiebaPureSmokeTests.swift` 新增 `testInlineEmoticonsKeepReaderLineMetricsAcrossSizes`。
+- iOS `MediaGridView.swift` 新增 `onTapEmptySpace`：单图原比例显示时图片右侧留白可点；`ForumThreadRow` 传入 `onOpenThread`，与 Android 对齐。Android `HomeImagePreviewInstrumentedTest.kt` 增加点击右侧留白的设备测试。
+- `tool/tiebapure/build-ios.sh`：归档后调用 `xc-archive-slim --keep 3` 清理旧归档。
+- 验证：`testDebugUnitTest` 125 项通过 / 6 跳过 / 0 失败，`lintRelease`、`assembleRelease` 通过；APK v2 签名与 16 KB 对齐校验通过；iOS Release archive/export 与严格签名校验通过。新增的 Android 仪器测试与 iOS 排版单元测试未执行。版本号 2.6（versionCode / build 93）。
+
 ## 2026-11-17 私信进入即贴底 + 发送失败原因透出（双端源码）
 
 - Android `PrivateMessagesScreen.kt`：`LaunchedEffect(storageKey, messages.lastOrNull()?.id)` 不再等 `loading` 结束，消息一到就用 `scrollToItem` 瞬时定位最后一条；`LazyColumn` 加 `graphicsLayer(alpha = if (initialized || messages.isEmpty()) 1f else 0f)`，在定位完成前不绘制，因此进入会话不再先显示顶部再滑到底部。

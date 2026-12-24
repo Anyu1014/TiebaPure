@@ -1,6 +1,6 @@
 // Generated from ../app-config.json by tool/tiebapure/sync-config.mjs
 APP_DISPLAY_NAME = TiebaPure
 APP_IDENTIFIER = dev.anyu.tiebapure
-APP_VERSION = 2.5
-APP_BUILD = 92
+APP_VERSION = 2.6
+APP_BUILD = 93
 APP_URL_SCHEME = tiebapure

@@ -1411,6 +1411,8 @@ struct InlineContentText: UIViewRepresentable {
             readerLineSpacing,
             context: style == .subpost ? .subpost : .body
         )
+        // A wrapped line ending in an attachment still needs the reader font's full height.
+        paragraph.minimumLineHeight = font.lineHeight
         paragraph.lineBreakMode = ThreadContentDisplayPolicy.paragraphLineBreakMode
 
         let baseAttributes: [NSAttributedString.Key: Any] = [
@@ -1562,7 +1564,9 @@ struct InlineContentText: UIViewRepresentable {
         let size = min(style.emoticonSize, font.lineHeight)
         let baselineY = font.descender + max((font.lineHeight - size) / 2, 0)
         attachment.bounds = CGRect(x: 0, y: baselineY, width: size, height: size)
-        return NSAttributedString(attachment: attachment)
+        var attachmentAttributes = attributes
+        attachmentAttributes[.attachment] = attachment
+        return NSAttributedString(string: "\u{FFFC}", attributes: attachmentAttributes)
     }
 
     private var legacyPrefixParts: [PrefixPart] {

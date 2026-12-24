@@ -52,6 +52,7 @@ struct MediaGridView: View {
     let isInteractive: Bool
     let destinationAccessibilityLabel: String?
     let destinationAccessibilityHint: String?
+    let onTapEmptySpace: (() -> Void)?
     let onTap: (ReaderMediaItem, CGRect?, UIImage?, ImagePreviewSourceAnchor?) -> Void
 
     init(
@@ -62,6 +63,7 @@ struct MediaGridView: View {
         isInteractive: Bool = true,
         destinationAccessibilityLabel: String? = nil,
         destinationAccessibilityHint: String? = nil,
+        onTapEmptySpace: (() -> Void)? = nil,
         onTap: @escaping (ReaderMediaItem, CGRect?, UIImage?, ImagePreviewSourceAnchor?) -> Void = { _, _, _, _ in }
     ) {
         self.items = items
@@ -71,6 +73,7 @@ struct MediaGridView: View {
         self.isInteractive = isInteractive
         self.destinationAccessibilityLabel = destinationAccessibilityLabel
         self.destinationAccessibilityHint = destinationAccessibilityHint
+        self.onTapEmptySpace = onTapEmptySpace
         self.onTap = onTap
     }
 
@@ -81,8 +84,17 @@ struct MediaGridView: View {
                 Color.clear.aspectRatio(max(1 / 0.7, ratio), contentMode: .fit)
                     .overlay(alignment: .leading) {
                         GeometryReader { proxy in
-                            mediaButton(item)
-                                .frame(width: proxy.size.width * OriginalImageLayoutPolicy.widthFraction(ratio), height: proxy.size.height, alignment: .leading)
+                            let imageWidth = proxy.size.width * OriginalImageLayoutPolicy.widthFraction(ratio)
+                            HStack(spacing: 0) {
+                                mediaButton(item)
+                                    .frame(width: imageWidth, height: proxy.size.height, alignment: .leading)
+                                if let onTapEmptySpace, imageWidth < proxy.size.width {
+                                    Color.clear
+                                        .contentShape(Rectangle())
+                                        .onTapGesture(perform: onTapEmptySpace)
+                                        .accessibilityHidden(true)
+                                }
+                            }
                         }
                     }
             } else if usesCompactFeedLayout {
